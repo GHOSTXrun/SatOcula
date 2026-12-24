@@ -9,7 +9,7 @@
     if (n < 60) return n + 'm ago';
     return n < 1440 ? Math.floor(n/60) + 'h ago' : Math.floor(n/1440) + 'd ago';
   }
-  const cardColors = ["271344","321857","3c1d6b","47227e","512791","5c2da5","6632b8","7137cb","7b3cdf","8641f2","8f4ef3","985cf5","a269f6","ab77f8","b484f9","bd92fb","c79ffc","d0adfe","d9baff"];
+  const cardColors = ["ffd65a","321857","3c1d6b","47227e","512791","5c2da5","6632b8","7137cb","7b3cdf","8641f2","8f4ef3","985cf5","a269f6","ab77f8","b484f9","bd92fb","c79ffc","d0adfe","d9baff"];
   function artwork(coin, colors = window.BlockArt.FEE_COLORS) {
     const label = safe(coin.name + ' pixel artwork');
     if (!/^[0-9a-i]{441}$/.test(coin.pixels)) return `<img src="${safe(coin.image)}" alt="${label}">`;
