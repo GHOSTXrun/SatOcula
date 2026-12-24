@@ -1175,6 +1175,47 @@ body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
   }
   window.SatGlyphExplorer={mount};
 })();</script>
+<style>
+/* SatOcula typography palette */
+:root {
+  --logo-purple: #8641f2;
+  --type-purple: #bc96ff;
+  --type-yellow: #ffd65a;
+  --type-body: #ead89d;
+  --type-muted: #c3ae76;
+  --type-on-yellow: #261044;
+  --fg: var(--type-body);
+  --ink: var(--type-body);
+  --mute: var(--type-body);
+  --inkm: var(--type-body);
+  --dim: var(--type-muted);
+  --btc: var(--type-yellow);
+  --btc2: var(--type-yellow);
+  --q: var(--type-purple);
+  --gold: var(--type-yellow);
+}
+
+h1, h2, h3, h4, .h1, .h2, .paper .h2, .ph h1, .faq summary {
+  color: var(--type-purple);
+}
+
+.h1 .g, .h2 .g, .paper .h2 .g {
+  color: var(--type-yellow);
+}
+
+.nav a:hover, .nav a.on, .bt.ol, .bt.ol:hover {
+  color: var(--type-purple);
+}
+
+.bt.gd, .bt.gd:hover, .paper .bt.gd, .hd-r .bt.gd {
+  background: var(--type-yellow);
+  color: var(--type-on-yellow);
+}
+
+:focus-visible {
+  outline-color: var(--logo-purple);
+}
+</style>
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
