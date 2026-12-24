@@ -45,7 +45,7 @@
       ['Mint created','The creator signed the pump.fun creation transaction.',c.launchTx],
       ['Issuance finalized','The creation transaction reached finality on Solana.',c.slot],
       ['Metadata linked','The mint references the metadata for this artwork.',c.record && c.launchTx],
-      ['Listed on SatGlyph','The launch passed the board’s issuance checks.',c.launchTx]
+      ['Listed on SatOcula','The launch passed the board’s issuance checks.',c.launchTx]
     ];
     const steps = milestones.map(([name, desc, verified],index)=>`<li class="${verified?'done':'later'}"><span class="tile"></span><details ${index===milestones.length-1?'open':''}><summary><b>${name}</b></summary><small>${desc}</small></details></li>`).join('');
     const fees = Number.isInteger(c.fee) && Number.isInteger(c.artFee) ? row('Network fees',safe(((c.fee+c.artFee+(c.swapFee||0))/1e9).toFixed(9).replace(/0+$/,''))+' SOL') : '';
