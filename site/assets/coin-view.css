@@ -50,13 +50,13 @@
   overflow-y:auto;
   overscroll-behavior-y:contain;
   scrollbar-width:thin;
-  scrollbar-color:var(--gold) var(--cream);
+  scrollbar-color:#8641f2 var(--cream);
 }
 #clist:focus-visible {outline:1px solid var(--gold);outline-offset:3px}
 @supports selector(::-webkit-scrollbar) {
   #clist[data-scrollable] {scrollbar-width:auto;scrollbar-color:auto}
   #clist::-webkit-scrollbar {width:10px}
   #clist::-webkit-scrollbar-track {background:var(--cream);border-left:1px solid var(--line)}
-  #clist::-webkit-scrollbar-thumb {background:var(--gold);border:2px solid var(--cream);border-radius:0}
-  #clist::-webkit-scrollbar-thumb:hover {background:var(--btc)}
+  #clist::-webkit-scrollbar-thumb {background:#8641f2;border:2px solid var(--cream);border-radius:0}
+  #clist::-webkit-scrollbar-thumb:hover {background:#a66bff}
 }
