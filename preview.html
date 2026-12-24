@@ -1236,7 +1236,151 @@ h1, h2, h3, h4, .h1, .h2, .paper .h2, .ph h1, .faq summary {
   <div class="ft-b"><span>© 2026 SatOcula. Pixel artwork and transaction plans.</span></div>
 </div></footer>
 <dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
-<script>window.satGlyphWallet={address:'',connect(){alert('离线预览已禁用钱包和交易')}};Object.assign(document.querySelector('#connect'),{disabled:true,textContent:'离线预览'});</script>
+<script>(() => {
+  const trigger = document.querySelector('#connect');
+  const dialog = document.querySelector('#wallet-dialog');
+  const list = dialog.querySelector('.wallet-options');
+  const status = dialog.querySelector('[role="status"]');
+  const mainnet = 'solana:mainnet';
+  const brands = [
+    {name: 'Backpack', matches: /^backpack(?: wallet)?$/i, provider: () => window.backpack?.solana ?? window.backpack},
+    {name: 'Phantom', matches: /^phantom(?: wallet)?$/i, provider: () => window.phantom?.solana},
+    {name: 'OKX Wallet', matches: /^okx(?: wallet)?$/i, provider: () => window.okxwallet?.solana}
+  ];
+  const wallets = new Set();
+  let active, address = '', unsubscribe, busy = false;
+
+  function updateAddress(next) {
+    address = typeof next === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(next) ? next : '';
+    trigger.textContent = address ? address.slice(0, 4) + '…' + address.slice(-4) : 'Connect wallet';
+    trigger.title = address || 'Connect a Solana wallet';
+  }
+
+  function release() {
+    unsubscribe?.();
+    unsubscribe = undefined;
+    active = undefined;
+    updateAddress('');
+  }
+
+  function changed(next) {
+    updateAddress(next);
+    if (!address) release();
+    if (dialog.open && !busy) render();
+  }
+
+  function getAdapter(brand) {
+    const standard = [...wallets].find(wallet => brand.matches.test(wallet.name));
+    if (standard) {
+      const select = accounts => accounts?.find(account => account.chains?.includes(mainnet))?.address;
+      return {
+        async connect() {
+          const result = await standard.features['standard:connect'].connect();
+          return select(result.accounts ?? standard.accounts);
+        },
+        disconnect: () => standard.features['standard:disconnect']?.disconnect(),
+        watch: callback => standard.features['standard:events']?.on('change', update => {
+          if ('accounts' in update) callback(select(update.accounts));
+        })
+      };
+    }
+    const provider = brand.provider();
+    if (typeof provider?.connect !== 'function') return;
+    const key = value => value?.toBase58?.() ?? value?.toString?.();
+    return {
+      async connect() {
+        const result = await provider.connect();
+        return key(result?.publicKey ?? provider.publicKey);
+      },
+      disconnect: () => provider.disconnect?.(),
+      watch(callback) {
+        const accountChanged = keyValue => callback(key(keyValue));
+        const disconnected = () => callback('');
+        provider.on?.('accountChanged', accountChanged);
+        provider.on?.('disconnect', disconnected);
+        return () => {
+          const remove = provider.removeListener ?? provider.off;
+          remove?.call(provider, 'accountChanged', accountChanged);
+          remove?.call(provider, 'disconnect', disconnected);
+        };
+      }
+    };
+  }
+
+  function button(label, action) {
+    const control = document.createElement('button');
+    control.type = 'button';
+    control.className = 'bt ol';
+    control.textContent = label;
+    control.disabled = busy;
+    control.onclick = async () => {
+      if (busy) return;
+      busy = true;
+      render();
+      status.textContent = 'Waiting for wallet…';
+      try {
+        await action();
+        dialog.close();
+      } catch {
+        status.textContent = 'Wallet connection did not complete. You can try again.';
+      } finally {
+        busy = false;
+        render(false);
+      }
+    };
+    list.append(control);
+  }
+
+  function render(update = true) {
+    list.replaceChildren();
+    if (active) {
+      if (update) status.textContent = address;
+      button('Disconnect', async () => {
+        await active.disconnect();
+        release();
+      });
+      return;
+    }
+    if (update) status.textContent = 'Choose a Solana wallet.';
+    for (const brand of brands) {
+      button(brand.name, async () => {
+        const adapter = getAdapter(brand);
+        if (!adapter) {
+          throw new Error('Wallet extension unavailable');
+        }
+        const next = await adapter.connect();
+        updateAddress(next);
+        if (!address) throw new Error('No Solana account returned');
+        active = adapter;
+        unsubscribe = adapter.watch(changed);
+      });
+      if (!busy && !getAdapter(brand)) {
+        const control = list.lastElementChild;
+        control.textContent += ' (not detected)';
+      }
+    }
+  }
+
+  const registry = {register(...items) {
+    const supported = items.filter(wallet => wallet.chains?.includes(mainnet) && wallet.features?.['standard:connect']);
+    supported.forEach(wallet => wallets.add(wallet));
+    if (dialog.open && !busy) render();
+    return () => {
+      supported.forEach(wallet => wallets.delete(wallet));
+      if (dialog.open && !busy) render();
+    };
+  }};
+  window.addEventListener('wallet-standard:register-wallet', event => {
+    if (typeof event.detail === 'function') event.detail(registry);
+  });
+  window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', {detail: registry}));
+  window.satGlyphWallet = {get address(){ return address; }, connect(){ trigger.click(); }};
+  trigger.onclick = () => {
+    render();
+    if (!dialog.open) dialog.showModal();
+  };
+  dialog.querySelector('.wallet-close').onclick = () => dialog.close();
+})();</script>
 <script>window.SatGlyph = (() => {
   const endpoint = 'https://satglyph-launch.vercel.app/api/mainnet';
   const wallet = window.satGlyphWallet;
