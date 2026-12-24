@@ -1006,7 +1006,8 @@ body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
     if (n < 60) return n + 'm ago';
     return n < 1440 ? Math.floor(n/60) + 'h ago' : Math.floor(n/1440) + 'd ago';
   }
-  function artwork(coin) {
+  const cardColors = ["271344","321857","3c1d6b","47227e","512791","5c2da5","6632b8","7137cb","7b3cdf","8641f2","8f4ef3","985cf5","a269f6","ab77f8","b484f9","bd92fb","c79ffc","d0adfe","d9baff"];
+  function artwork(coin, colors = window.BlockArt.FEE_COLORS) {
     const label = safe(coin.name + ' pixel artwork');
     if (!/^[0-9a-i]{441}$/.test(coin.pixels)) return `<img src="${safe(coin.image)}" alt="${label}">`;
     const tiles = Array.from({length:19}, () => []);
@@ -1015,14 +1016,14 @@ body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
       tiles[parseInt(value,36)].push(`M${column} ${row}h1v1h-1z`);
     });
     const fills = tiles.map((paths,index) => paths.length
-      ? `<path fill="#${window.BlockArt.FEE_COLORS[index]}" d="${paths.join('')}"/>` : '').join('');
+      ? `<path fill="#${colors[index]}" d="${paths.join('')}"/>` : '').join('');
     const lines = Array.from({length:20}, (_,i) => `M${i+1} 0v21M0 ${i+1}h21`).join('');
     return `<svg class="coin-pixels" viewBox="0 0 21 21" role="img" aria-label="${label}" shape-rendering="crispEdges">${fills}<path class="pixel-lines" d="${lines}" fill="none" stroke="#101211" vector-effect="non-scaling-stroke"/></svg>`;
   }
   function card(c, href, route) {
     const network = 'Finalized';
     return `<a class="cc" href="${safe(href)}" ${route ? 'data-go="'+safe(route)+'"' : ''}>
-      <div class="cc-img">${artwork(c)}</div>
+      <div class="cc-img">${artwork(c, cardColors)}</div>
       <div class="cc-t"><div class="coin-name"><div class="cc-n">${safe(c.name)}</div><div class="cc-s">$${safe(c.symbol)}</div></div><div class="cc-m"><span>${safe(c.quote || (c.holderReward===false?'SOL':'—'))}</span><small>pair</small></div></div>
       <div class="cc-f"><span class="chip">${network}</span><time title="${c.createdAt?safe(formatTime(c.createdAt)):''}">${age(c.createdAt)}</time></div></a>`;
   }
