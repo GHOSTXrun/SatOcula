@@ -5,6 +5,8 @@ window.mountSatGlyphEmblem = function (holder, region) {
   svg.setAttribute('viewBox', '-164 -104 328 208');
   svg.setAttribute('aria-hidden','true');
   const faces = [];
+  const eyePoints = new Set();
+  const highlights = new Set();
   function polygon(points, fill) {
     const el = document.createElementNS(ns,'polygon');
     el.setAttribute('fill',fill);
@@ -30,7 +32,10 @@ window.mountSatGlyphEmblem = function (holder, region) {
     walls(face,hole,['#8641f2','#8641f2','#8641f2','#8641f2']);
     walls(hole,floor,['#140927','#311555','#311555','#140927']);
     polygon(floor,'#050505');
-    polygon(rim(x+66,1,16,16,4.5),'#ffffff');
+    const glint = rim(x+66,1,16,16,4.5);
+    polygon(glint,'#ffffff');
+    for (const point of [...hole, ...floor, ...glint]) eyePoints.add(point);
+    for (const point of glint) highlights.add(point);
   }
   const coin={x:95,y:-50,r:23};
   const circle=z=>Array.from({length:48},(_,i)=>{
@@ -56,7 +61,18 @@ window.mountSatGlyphEmblem = function (holder, region) {
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   function draw(){
     const yaw=-.32+x*.30,pitch=.19+y*.19;
-    function point([a,b,c]){
+    const eyeX = x * (x < 0 ? 13 : 6);
+    const eyeY = y * 9;
+    function point(vertex){
+      let [a,b,c] = vertex;
+      if (eyePoints.has(vertex)) {
+        a += eyeX;
+        b += eyeY;
+        if (highlights.has(vertex)) {
+          a += x * 4;
+          b += y * 4;
+        }
+      }
       const px=a*Math.cos(yaw)+c*Math.sin(yaw),pz=c*Math.cos(yaw)-a*Math.sin(yaw);
       return [px,b*Math.cos(pitch)-pz*Math.sin(pitch),b*Math.sin(pitch)+pz*Math.cos(pitch)];
     }
@@ -77,7 +93,10 @@ window.mountSatGlyphEmblem = function (holder, region) {
   function target(a,b){tx=a;ty=b;if(!frame && !reduce.matches)frame=requestAnimationFrame(tick);}
   function move(e){
     if(e.pointerType==='touch')return;
-    const b=region.getBoundingClientRect();target(2*(e.clientX-b.left)/b.width-1,2*(e.clientY-b.top)/b.height-1);
+    const bounds = region.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const axis = (offset, size) => Math.max(-1, Math.min(1, 2*offset/size-1));
+    target(axis(e.clientX-bounds.left,bounds.width),axis(e.clientY-bounds.top,bounds.height));
   }
   const reset=()=>target(0,0);
   draw();holder.append(svg);holder.classList.add('ready');
