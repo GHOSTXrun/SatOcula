@@ -1985,7 +1985,7 @@ function viewLaunch(app){
       </div>
     </div></div></section>`;
   const updateArt = levels => {
-    W.lv=levels; W.image=blockImage(levels);
+    W.usingProjectLogo=false; W.lv=levels; W.image=blockImage(levels);
     $('#pv').style.backgroundImage='url('+W.image+')';$('#pv').replaceChildren();
     $('#drop b').textContent='Replace the logo';paintPrev();
     $('#edit-pixels').dispatchEvent(new Event('input',{bubbles:true}));
@@ -2014,6 +2014,21 @@ function viewLaunch(app){
   $('#f-symbol').addEventListener('input', e => { W.symbol = e.target.value.replace(/[^A-Za-z0-9]/g, ''); e.target.value = W.symbol; paintPrev(); });
   $('#go').addEventListener('click', exportPlan);
   paintPrev(); paintBtn();
+  if (!W.image && !W.lv) {
+    const source = document.querySelector('.brand img').getAttribute('src');
+    loadImg(source).then(image => {
+      if (uploadVersion || !app.contains(drop) || W.image || W.lv) return;
+      W.sourceImage = source;
+      W.lv = fitArt(image);
+      W.image = source;
+      W.usingProjectLogo = true;
+      $('#pv').style.backgroundImage = 'url(' + source + ')';
+      $('#pv').replaceChildren();
+      $('#drop b').textContent = 'Replace the logo';
+      paintPrev();
+      paintBtn();
+    }).catch(() => {});
+  }
   onStop(SatGlyph.mount($('#issuance'),()=>{
     const value=W.firstBuy.trim() || '0';
     if(!/^(?:\d+(?:\.\d{0,9})?|\.\d{1,9})$/.test(value) || Number(value)>100)throw Error('Enter a first buy from 0 to 100 SOL with up to 9 decimal places.');
@@ -2024,7 +2039,7 @@ function viewLaunch(app){
     return {...(firstBuyLamports?{firstBuyLamports}:{}),name:W.name.trim(),symbol:W.symbol.trim(),description:W.description.trim(),x:W.x.trim(),pixels:W.lv?artString(W.lv):''};
   },draft=>{
     for(const k of ['name','symbol','description','x']){W[k]=draft[k];$('#f-'+k).value=W[k];}
-    W.firstBuy=String((draft.firstBuyLamports||0)/1e9);$('#f-firstBuy').value=W.firstBuy;if (!W.lv || artString(W.lv)!==draft.pixels) W.sourceImage=null;W.lv=artLevels(draft.pixels);W.image=blockImage(W.lv);
+    W.usingProjectLogo=false; W.firstBuy=String((draft.firstBuyLamports||0)/1e9);$('#f-firstBuy').value=W.firstBuy;if (!W.lv || artString(W.lv)!==draft.pixels) W.sourceImage=null;W.lv=artLevels(draft.pixels);W.image=blockImage(W.lv);
     $('#pv').style.backgroundImage='url('+W.image+')';$('#pv').replaceChildren();$('#drop b').textContent='Replace the logo';paintPrev();
   }));
 }
@@ -2032,7 +2047,7 @@ function viewLaunch(app){
 function paintPrev(){
   const el = $('#prev'); if (!el) return; const W = state.wiz;
   el.innerHTML = `<div class="prev-top"><div class="pv" style="${W.image ? `background-image:url(${W.image})` : ''}"></div><div><b>${esc(W.name || 'Your coin')}</b><span>$${esc(W.symbol || 'TICKER')} · SatOcula · 21 × 21</span></div></div>
-    <div class="pblk"><canvas id="pcv" width="344" height="344"></canvas><p>${W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
+    <div class="pblk">${W.usingProjectLogo ? '<img src="' + esc(W.image) + '" alt="SatOcula logo" width="344" height="344" style="display:block;width:100%;height:auto">' : '<canvas id="pcv" width="344" height="344"></canvas>'}<p>${W.usingProjectLogo ? 'SatOcula logo preview.' : W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
   $('#edit-pixels').hidden=false;$('#edit-pixels').textContent=W.lv?'Edit pixels':'Draw or use a template';
   const digestField=$('#art-digest');
   if (W.lv) {
@@ -2042,7 +2057,7 @@ function paintPrev(){
       planHash(artwork).then(hash=>{if (digestField.dataset.pixels===artwork.pixels) digestField.textContent=hash;});
     }
   }
-  const cv = $('#pcv'); if (W.lv) drawArt(cv, W.lv); else { const x = cv.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 344, 344); }
+  const cv = $('#pcv'); if (cv && W.lv) drawArt(cv, W.lv); else if (cv) { const x = cv.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 344, 344); }
   $('#story-size').textContent=new TextEncoder().encode(W.description).length+' / 500 UTF-8 bytes';
   $('#sum').innerHTML='<div><span>Token issuance</span><span>pump.fun · Solana mainnet</span></div><div><span>Pair</span><span>WBTC</span></div><div><span>Creator fee</span><span>1% to holders</span></div><div><span>First buy</span><span>'+esc(W.firstBuy.trim() || '0')+' SOL</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
 }
