@@ -1755,7 +1755,7 @@ function viewHome(app){
     <h1 class="h1" data-r style="--d:200" aria-label="Your coin gets its own pixel portrait, signed with post-quantum keys.">${lines('Your coin gets its own pixel portrait,|<span class="g">signed with post-quantum keys.</span>', 300, 120)}</h1>
     <p class="lede" data-r style="--d:650">Launch a WBTC-paired token on pump.fun. SatOcula encodes its artwork in the fees of 441 transactions on SHRINCSnet. You can verify each painted pixel against its block and hash-based signature.</p>
     <div class="acts" data-r style="--d:800"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/" data-sec="coins">Explore projects</a></div>
-    <div class="token-ca" aria-label="Token contract address"><span>CA</span><code>GVEWfGRAJwHcX2Vswq9M857nx13iNVBFo1DuRDNnpump</code><button type="button" class="bt sm ol" id="copy-token-ca" aria-label="Copy contract address">Copy</button></div>
+    <div class="token-ca" aria-label="Token contract address"><span>CA</span><code>TBA</code></div>
     <div class="scrollcue" aria-hidden="true"></div>
   </section>
 
@@ -1882,8 +1882,6 @@ function field(){
 function hero(){
   field();
   const region=$('#hero');
-  const contract=$('.token-ca code',region);
-  $('#copy-token-ca',region).onclick=()=>copy(contract.textContent,'CA copied.');
   setTimeout(()=>$$('[data-r]',region).forEach(el=>el.classList.add('in')),30);
   onStop(window.mountSatGlyphEmblem($('.hero-emblem',region),region));
 }
